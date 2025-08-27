@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Arsip Irban 3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e2e8f0;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .container-card {
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            padding: 2.5rem;
+            max-width: 95vw;
+            margin: 2rem auto;
+        }
+        .header-title {
+            color: #dc2626; /* Mengubah warna judul menjadi merah */
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header-title svg {
+            margin-right: 0.75rem;
+        }
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.75rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .form-input:focus {
+            outline: 2px solid transparent;
+            outline-offset: 2px;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+        }
+        .button {
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .button-primary {
+            background-color: #3b82f6;
+            color: #ffffff;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+        }
+        .button-primary:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(37, 99, 235, 0.4);
+        }
+        .button-secondary {
+            background-color: #e5e7eb;
+            color: #4b5563;
+        }
+        .button-secondary:hover {
+            background-color: #d1d5db;
+            transform: translateY(-2px);
+        }
+        .table-container {
+            overflow-x: auto;
+            border-radius: 1.5rem;
+        }
+        .table-striped tbody tr:nth-child(odd) {
+            background-color: #f9fafb;
+        }
+        .modal-content {
+            animation: fadeInDown 0.3s ease-out;
+        }
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        @media (min-width: 768px) {
+            .grid-cols-2 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-card">
+        <h1 class="text-4xl header-title mb-6">
+            E-Arsip Irban 3
+        </h1>
+        <hr class="border-t-2 border-red-500 w-24 mx-auto mb-8">
+        <p class="text-center text-gray-500 mb-8">Masukkan dan kelola data surat masuk dengan mudah.</p>
+
+        <form id="formSurat" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 p-6 bg-gray-50 rounded-2xl shadow-inner">
+            <input type="hidden" id="editIndex">
+
+            <!-- Kolom Kiri -->
+            <div>
+                <div class="mb-4">
+                    <label for="nomorSurat" class="block text-sm font-medium text-gray-700">Nomor Surat</label>
+                    <input type="text" id="nomorSurat" class="form-input mt-1" placeholder="Masukkan nomor surat">
+                </div>
+                <div class="mb-4">
+                    <label for="pengirim" class="block text-sm font-medium text-gray-700">Asal Surat</label>
+                    <input type="text" id="pengirim" class="form-input mt-1" placeholder="Masukkan asal surat">
+                </div>
+                <div class="mb-4">
+                    <label for="tanggalSurat" class="block text-sm font-medium text-gray-700">Tanggal Surat</label>
+                    <input type="date" id="tanggalSurat" class="form-input mt-1">
+                </div>
+                <div class="mb-4">
+                    <label for="perihal" class="block text-sm font-medium text-gray-700">Perihal</label>
+                    <textarea id="perihal" rows="3" class="form-input mt-1" placeholder="Jelaskan perihal surat"></textarea>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan -->
+            <div>
+                <div class="mb-4">
+                    <label for="kepada" class="block text-sm font-medium text-gray-700">Kepada</label>
+                    <input type="text" id="kepada" class="form-input mt-1" placeholder="Tujuan surat">
+                </div>
+                <div class="mb-4">
+                    <label for="disposisiSetda" class="block text-sm font-medium text-gray-700">Disposisi Setda Asisten</label>
+                    <input type="text" id="disposisiSetda" class="form-input mt-1" placeholder="Disposisi Setda Asisten">
+                </div>
+                <div class="mb-4">
+                    <label for="disposisiInspektur" class="block text-sm font-medium text-gray-700">Disposisi Inspektur Sekretaris</label>
+                    <input type="text" id="disposisiInspektur" class="form-input mt-1" placeholder="Disposisi Inspektur Sekretaris">
+                </div>
+                <div class="mb-4">
+                    <label for="disposisiIrban" class="block text-sm font-medium text-gray-700">Disposisi Irban</label>
+                    <input type="text" id="disposisiIrban" class="form-input mt-1" placeholder="Disposisi Irban">
+                </div>
+                <div class="mb-4">
+                    <label for="namaTTD" class="block text-sm font-medium text-gray-700">Nama TTD</label>
+                    <input type="text" id="namaTTD" class="form-input mt-1" placeholder="Nama yang menandatangani">
+                </div>
+                <div class="mb-4">
+                    <label for="tanggalTerima" class="block text-sm font-medium text-gray-700">Tanggal Diterima</label>
+                    <input type="date" id="tanggalTerima" class="form-input mt-1">
+                </div>
+                <div class="mb-4">
+                    <label for="fileUpload" class="block text-sm font-medium text-gray-700">Unggah File</label>
+                    <input type="file" id="fileUpload" class="form-input mt-1">
+                </div>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="md:col-span-2 flex justify-center gap-4 mt-4">
+                <button type="button" id="btnSimpan" class="button button-primary"><i class="fas fa-save"></i> Simpan</button>
+                <button type="button" id="btnReset" class="button button-secondary"><i class="fas fa-undo"></i> Reset</button>
+            </div>
+        </form>
+
+        <!-- Bagian Tabel untuk menampilkan data -->
+        <div class="mt-12">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-800 text-center">Data Arsip Surat</h2>
+                <button id="btnExportExcel" class="button button-secondary">
+                    <i class="fas fa-file-excel"></i> Ekspor ke Excel
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="min-w-full divide-y divide-gray-200 rounded-lg overflow-hidden shadow-sm table-striped">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">No.</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Nomor Surat</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Asal Surat</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Tgl. Surat</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Perihal</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Kepada</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Disposisi Setda Asisten</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Disposisi Inspektur Sekretaris</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Disposisi Irban</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Nama TTD</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Tgl. Diterima</th>
+                            <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">File</th>
+                            <th class="px-6 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody" class="bg-white divide-y divide-gray-200">
+                        <!-- Data akan ditambahkan di sini oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk menampilkan pesan error atau notifikasi lainnya -->
+    <div id="messageModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white modal-content">
+            <div class="mt-3 text-center">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Perhatian</h3>
+                <div class="mt-2 px-7 py-3">
+                    <p id="modalMessage" class="text-sm text-gray-500"></p>
+                </div>
+                <div class="items-center px-4 py-3">
+                    <button id="closeModalButton" class="px-4 py-2 bg-blue-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('formSurat');
+            const btnSimpan = document.getElementById('btnSimpan');
+            const btnReset = document.getElementById('btnReset');
+            const btnExportExcel = document.getElementById('btnExportExcel');
+            const fileUpload = document.getElementById('fileUpload');
+            const dataTableBody = document.getElementById('dataTableBody');
+            const editIndexInput = document.getElementById('editIndex');
+            const messageModal = document.getElementById('messageModal');
+            const modalMessage = document.getElementById('modalMessage');
+            const closeModalButton = document.getElementById('closeModalButton');
+            
+            let dataSurat = [];
+
+            // Function to show a custom modal message
+            function showMessage(message) {
+                modalMessage.textContent = message;
+                messageModal.classList.remove('hidden');
+            }
+
+            // Function to close the modal
+            closeModalButton.addEventListener('click', () => {
+                messageModal.classList.add('hidden');
+            });
+
+            // Memuat data dari localStorage saat aplikasi pertama kali dibuka
+            const storedData = localStorage.getItem('dataSurat');
+            if (storedData) {
+                dataSurat = JSON.parse(storedData);
+                renderTable();
+            }
+
+            // Fungsi untuk merender tabel data
+            function renderTable() {
+                dataTableBody.innerHTML = ''; // Kosongkan tabel
+                dataSurat.forEach((data, index) => {
+                    const row = document.createElement('tr');
+                    const fileName = data.file ? data.file.name : 'Tidak ada file';
+                    const fileLink = data.file ? `<a href="${data.file.data}" download="${fileName}" class="text-blue-600 hover:text-blue-800 underline">Unduh File</a>` : 'Tidak ada file';
+                    
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${index + 1}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${data.nomorSurat}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${data.pengirim}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${data.tanggalSurat}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500 break-words max-w-xs">${data.perihal}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${data.kepada}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${data.disposisiSetda}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${data.disposisiInspektur}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${data.disposisiIrban}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${data.namaTTD}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${data.tanggalTerima}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${fileLink}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button onclick="editData(${index})" class="text-indigo-600 hover:text-indigo-900 mr-2"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteData(${index})" class="text-red-600 hover:text-red-900"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    `;
+                    dataTableBody.appendChild(row);
+                });
+            }
+
+            // Fungsi untuk menyimpan data
+            btnSimpan.addEventListener('click', () => {
+                const reader = new FileReader();
+                const file = fileUpload.files[0];
+                const data = {
+                    nomorSurat: document.getElementById('nomorSurat').value,
+                    pengirim: document.getElementById('pengirim').value,
+                    tanggalSurat: document.getElementById('tanggalSurat').value,
+                    perihal: document.getElementById('perihal').value,
+                    kepada: document.getElementById('kepada').value,
+                    disposisiSetda: document.getElementById('disposisiSetda').value,
+                    disposisiInspektur: document.getElementById('disposisiInspektur').value,
+                    disposisiIrban: document.getElementById('disposisiIrban').value,
+                    namaTTD: document.getElementById('namaTTD').value,
+                    tanggalTerima: document.getElementById('tanggalTerima').value,
+                    file: null
+                };
+
+                // Validasi data
+                if (Object.values(data).some(val => val === '')) {
+                    showMessage('Mohon lengkapi semua data formulir!');
+                    return;
+                }
+                
+                const editIndex = editIndexInput.value;
+                if (editIndex !== '') {
+                    // Jika mode edit, perbarui data yang ada
+                    const oldFile = dataSurat[editIndex].file;
+                    dataSurat[editIndex] = data;
+                    if (file) {
+                        reader.onloadend = () => {
+                            dataSurat[editIndex].file = { name: file.name, data: reader.result };
+                            localStorage.setItem('dataSurat', JSON.stringify(dataSurat));
+                            renderTable();
+                            resetForm();
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        dataSurat[editIndex].file = oldFile;
+                        localStorage.setItem('dataSurat', JSON.stringify(dataSurat));
+                        renderTable();
+                        resetForm();
+                    }
+                } else {
+                    // Jika mode simpan, tambahkan data baru
+                    if (file) {
+                        reader.onloadend = () => {
+                            data.file = { name: file.name, data: reader.result };
+                            dataSurat.push(data);
+                            localStorage.setItem('dataSurat', JSON.stringify(dataSurat));
+                            renderTable();
+                            resetForm();
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        dataSurat.push(data);
+                        localStorage.setItem('dataSurat', JSON.stringify(dataSurat));
+                        renderTable();
+                        resetForm();
+                    }
+                }
+            });
+
+            // Fungsi untuk mereset formulir
+            btnReset.addEventListener('click', () => {
+                resetForm();
+            });
+
+            function resetForm() {
+                form.reset();
+                editIndexInput.value = '';
+                document.getElementById('tanggalTerima').valueAsDate = new Date();
+                btnSimpan.innerHTML = `<i class="fas fa-save"></i> Simpan`;
+                document.getElementById('nomorSurat').focus();
+            }
+
+            // Fungsi untuk mengedit data
+            window.editData = (index) => {
+                const data = dataSurat[index];
+                document.getElementById('nomorSurat').value = data.nomorSurat;
+                document.getElementById('pengirim').value = data.pengirim;
+                document.getElementById('tanggalSurat').value = data.tanggalSurat;
+                document.getElementById('perihal').value = data.perihal;
+                document.getElementById('kepada').value = data.kepada;
+                document.getElementById('disposisiSetda').value = data.disposisiSetda;
+                document.getElementById('disposisiInspektur').value = data.disposisiInspektur;
+                document.getElementById('disposisiIrban').value = data.disposisiIrban;
+                document.getElementById('namaTTD').value = data.namaTTD;
+                document.getElementById('tanggalTerima').value = data.tanggalTerima;
+                
+                editIndexInput.value = index;
+                btnSimpan.innerHTML = `<i class="fas fa-edit"></i> Perbarui`;
+                document.getElementById('nomorSurat').focus();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            // Fungsi untuk menghapus data
+            window.deleteData = (index) => {
+                if (confirm('Apakah Anda yakin ingin menghapus data ini?')) {
+                    dataSurat.splice(index, 1);
+                    localStorage.setItem('dataSurat', JSON.stringify(dataSurat));
+                    renderTable();
+                    resetForm();
+                }
+            };
+            
+            // Fungsi untuk mengekspor data ke Excel (CSV)
+            btnExportExcel.addEventListener('click', () => {
+                if (dataSurat.length === 0) {
+                    showMessage("Tidak ada data untuk diekspor.");
+                    return;
+                }
+                
+                const headers = ["No. Surat", "Asal Surat", "Tanggal Surat", "Perihal", "Kepada", "Disposisi Setda Asisten", "Disposisi Inspektur Sekretaris", "Disposisi Irban", "Nama TTD", "Tanggal Diterima"];
+                
+                let csvContent = "data:text/csv;charset=utf-8,";
+                csvContent += headers.join(";") + "\n";
+                
+                dataSurat.forEach(item => {
+                    const row = [
+                        `"${item.nomorSurat}"`,
+                        `"${item.pengirim}"`,
+                        `"${item.tanggalSurat}"`,
+                        `"${item.perihal.replace(/"/g, '""')}"`, // Handle double quotes
+                        `"${item.kepada}"`,
+                        `"${item.disposisiSetda}"`,
+                        `"${item.disposisiInspektur}"`,
+                        `"${item.disposisiIrban}"`,
+                        `"${item.namaTTD}"`,
+                        `"${item.tanggalTerima}"`
+                    ];
+                    csvContent += row.join(";") + "\n";
+                });
+                
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", "data_arsip_surat.csv");
+                document.body.appendChild(link); // Required for Firefox
+                link.click();
+                document.body.removeChild(link);
+            });
+
+
+            // Mengisi tanggal saat ini secara default
+            document.getElementById('tanggalTerima').valueAsDate = new Date();
+        });
+    </script>
+</body>
+</html>
